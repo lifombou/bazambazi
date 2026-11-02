@@ -237,8 +237,8 @@
   #logoutBtn:hover{background:#e74c3c; color:#fff;}
 
   /* Modals */
-  #refModal, #helpModal {
-    display: none; position: fixed; inset: 0; z-index: 100001;
+  #refModal, #helpModal, #newsModal {
+    display: none; position: fixed; inset: 0; z-index: 100005; /* z-index بالاتر از لاگین */
     background: rgba(10,14,20,.85); align-items: center; justify-content: center; padding: 20px;
     backdrop-filter: blur(4px);
   }
@@ -332,11 +332,24 @@
     <h3>📖 راهنمای استفاده از ربات</h3>
     <ul class="help-list">
       <li><b>نحوه وارد کردن حروف:</b> حروف جدول را دقیقاً از <b>بالا-راست</b> شروع کرده و به سمت چپ وارد کنید. بهترین راه، استفاده از کادر سفید بالای جدول است. نیازی نیست حتماً روی تک تک خانه‌ها کلیک کنید.</li>
-      <li><b>جستجو:</b> بعد از وارد کردن ۱۶ حرف، روی دکمه <b>«جست‌وجوی کلمات»</b> کلیک کنید.</li>
+      <li><b>جستجو:</b> بعد از وارد کردن ۱۶ حرف، روی دکمه <b>«جست‌وجوی کلمات»</b> کلیک کنید (یا کلید Enter را بزنید).</li>
       <li><b>دیدن مسیر کلمه:</b> وقتی کلمات پیدا شدند، روی هر کلمه‌ای که در لیست سمت راست می‌بینید کلیک کنید. یک <b>دایره قرمز (شروع)</b> و <b>خط زرد و فلش (مسیر)</b> روی جدول ظاهر می‌شود که دقیقاً نشان می‌دهد آن کلمه چگونه ساخته شده است.</li>
       <li><b>امتیاز کلمات:</b> به کلمات هم امتیاز دقت کنید و آن کلمه ای را وارد کنید که احتمال میدهید حتما توسط بازی پذیرفته می‌شود</li>
     </ul>
     <button id="closeHelpBtn" style="background:#4a90e2;">فهمیدم، شروع می‌کنم!</button>
+  </div>
+</div>
+
+<!-- ⭐️ کادر خبر خوب ⭐️ -->
+<div id="newsModal">
+  <div class="modal-card">
+    <h3>🎉 خبر خوب</h3>
+    <p style="color:#e8edf5; line-height:2.2; text-align:justify; font-size:14px;">
+      اقا پسذ توی اپدیت قبلی مسیر کلمه رو نشون دادم منبع لغات رو افزایش دادم چون بعد از 120 تا کاربر ربات بالاخره یدونه باخت داشتیم و امار 100 درصد برد خراب شد!<br><br>
+      برای همین منبع لغات بیشتر شد و کلمه های بی معنی زیاد شدن ولی برای جبران زمان با زدن روی کلمه مورد نظر مسیرش رو هم میبینید<br><br>
+      توی اپدیت بعدی علاوه بر بهبود ربات های متلو و نقطه بازی ربات مینروب هم ساخته میشه
+    </p>
+    <button id="closeNewsBtn" style="background:#27ae60;">فهمیدم!</button>
   </div>
 </div>
 
@@ -604,6 +617,11 @@
   document.getElementById('closeHelpBtn').addEventListener('click', () => {
     document.getElementById('helpModal').style.display = 'none';
   });
+  
+  // ⭐️ بستن کادر خبر خوب ⭐️
+  document.getElementById('closeNewsBtn').addEventListener('click', () => {
+    document.getElementById('newsModal').style.display = 'none';
+  });
 
   document.getElementById('genRefBtn').addEventListener('click', async () => {
     const name = document.getElementById('refNameInput').value.trim();
@@ -675,6 +693,9 @@
         if (msg) { msg.style.color = '#e74c3c'; msg.textContent = 'دسترسی شما توسط مدیر قطع شد. لطفاً دوباره وارد شوید.'; }
       }
     }, 15000);
+    
+    // ⭐️ نمایش خودکار کادر خبر خوب به محض باز شدن سایت ⭐️
+    document.getElementById('newsModal').style.display = 'flex';
   }
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', init);
   else init();
@@ -830,7 +851,6 @@ function trieInsert(root, w) {
   n.isWord = true;
 }
 
-// ⭐️ نسخه بهینه‌شده
 function loadWordsFromText(text) {
   const root = new TrieNode();
   let count = 0, skipped = 0, dupes = 0;
@@ -848,7 +868,6 @@ function loadWordsFromText(text) {
   }
 
   function tryAdd(candidate) {
-    // مسیر سریع: کلمه از قبل نرمال‌شده (خروجی اسکریپت پایتون)
     if (isValidWord(candidate)) {
       if (seen.has(candidate)) { dupes++; return; }
       seen.add(candidate);
@@ -856,7 +875,6 @@ function loadWordsFromText(text) {
       count++;
       return;
     }
-    // مسیر کند: نیاز به نرمال‌سازی (برای فایل‌های خام)
     const cleaned = cleanToken(candidate);
     const w = norm(cleaned);
     if (!w) return;
@@ -870,7 +888,6 @@ function loadWordsFromText(text) {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
     if (!line) continue;
-    // اگر خط فقط یک کلمه است (فرمت فایل پاکسازی‌شده)
     if (line.indexOf(' ') === -1 && line.indexOf('\t') === -1) {
       tryAdd(line);
       continue;
@@ -1084,6 +1101,14 @@ function onCellClick(e) {
 function renderBoard() {
   for (let i = 0; i < SIZE*SIZE; i++) cellEls[i].textContent = boardLetters[i] || '';
 }
+
+// ⭐️ فعال کردن کلید Enter برای جستجو
+lettersInput.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    searchBtn.click();
+  }
+});
 
 lettersInput.addEventListener('input', function () {
   clearPath();
